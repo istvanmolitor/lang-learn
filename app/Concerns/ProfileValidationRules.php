@@ -19,6 +19,8 @@ trait ProfileValidationRules
         return [
             'name' => $this->nameRules(),
             'email' => $this->emailRules($userId),
+            'language_id' => ['nullable', 'integer', 'exists:languages,id'],
+            'learning_language_id' => ['nullable', 'integer', 'exists:languages,id'],
         ];
     }
 

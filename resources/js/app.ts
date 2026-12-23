@@ -1,9 +1,11 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import { i18n } from '@/lib/i18n';
+import type { Page } from '@inertiajs/core';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -22,6 +24,8 @@ void createInertiaApp({
         }
     },
     withApp: (app) => {
+        app.use(i18n);
+
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {
@@ -40,3 +44,13 @@ initializeTheme();
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();
+
+// This will keep the UI locale in sync with the user's native language...
+router.on('navigate', (event) => {
+    const page = (event as CustomEvent<{ page: Page }>).detail?.page;
+    const locale = page?.props?.locale;
+
+    if (locale === 'en' || locale === 'hu') {
+        i18n.global.locale.value = locale;
+    }
+});

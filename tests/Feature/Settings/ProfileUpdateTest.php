@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Language;
 use App\Models\User;
 
 test('profile page is displayed', function () {
@@ -31,6 +32,30 @@ test('profile information can be updated', function () {
     expect($user->name)->toBe('Test User');
     expect($user->email)->toBe('test@example.com');
     expect($user->email_verified_at)->toBeNull();
+});
+
+test('native and learning language can be updated', function () {
+    $user = User::factory()->create();
+    $hungarian = Language::factory()->create(['code' => 'hu']);
+    $english = Language::factory()->create(['code' => 'en']);
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'language_id' => $hungarian->id,
+            'learning_language_id' => $english->id,
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
+
+    $user->refresh();
+
+    expect($user->language_id)->toBe($hungarian->id);
+    expect($user->learning_language_id)->toBe($english->id);
 });
 
 test('email is stored in lowercase so the user can still log in', function () {
