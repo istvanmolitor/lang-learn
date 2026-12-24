@@ -1,3 +1,4 @@
+import type { KnowledgeItem } from '@/types/knowledge-item';
 import type { Language } from '@/types/language';
 import type { Level } from '@/types/level';
 
@@ -15,6 +16,7 @@ export type Lesson = {
     prerequisites?: Lesson[];
     prerequisites_count?: number;
     dependents?: Lesson[];
+    knowledge_item?: KnowledgeItem;
     created_at: string;
     updated_at: string;
 };

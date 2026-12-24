@@ -8,6 +8,7 @@ import {
     Languages,
     LayoutGrid,
     Layers,
+    ScrollText,
 } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -27,6 +28,7 @@ import { index as cardsIndex } from '@/routes/cards';
 import { index as decksIndex } from '@/routes/decks';
 import { index as languagesIndex } from '@/routes/languages';
 import { index as lessonsIndex } from '@/routes/lessons';
+import { index as readingComprehensionsIndex } from '@/routes/reading-comprehensions';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -49,6 +51,11 @@ const mainNavItems: NavItem[] = [
         title: 'Lessons',
         href: lessonsIndex(),
         icon: GraduationCap,
+    },
+    {
+        title: 'Reading comprehension',
+        href: readingComprehensionsIndex(),
+        icon: ScrollText,
     },
     {
         title: 'Languages',

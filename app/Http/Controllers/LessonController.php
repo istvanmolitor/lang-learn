@@ -68,6 +68,7 @@ class LessonController extends Controller
                 'level:id,code,name',
                 'prerequisites:id,slug,title',
                 'dependents:id,slug,title',
+                'knowledgeItem.questions.options',
             ]),
         ]);
     }

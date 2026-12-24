@@ -8,6 +8,7 @@ import LessonReviewController from '@/actions/App/Http/Controllers/LessonReviewC
 import DifficultyRating from '@/components/DifficultyRating.vue';
 import Heading from '@/components/Heading.vue';
 import MarkdownContent from '@/components/MarkdownContent.vue';
+import QuestionsSection from '@/components/QuestionsSection.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -146,6 +147,16 @@ defineOptions({
                 {{ $t('How difficult was this lesson?') }}
             </h3>
             <DifficultyRating :disabled="submitting" @rate="rate" />
+        </div>
+
+        <div class="max-w-3xl space-y-2">
+            <h3 class="text-sm font-medium text-muted-foreground">
+                {{ $t('Check questions') }}
+            </h3>
+            <QuestionsSection
+                :knowledge-item-id="lesson.knowledge_item_id"
+                :questions="lesson.knowledge_item?.questions ?? []"
+            />
         </div>
 
         <div class="grid max-w-3xl gap-6 sm:grid-cols-2">

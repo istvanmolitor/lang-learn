@@ -34,6 +34,22 @@ class KnowledgeItem extends Model
     }
 
     /**
+     * @return HasMany<ReadingComprehension, $this>
+     */
+    public function readingComprehensions(): HasMany
+    {
+        return $this->hasMany(ReadingComprehension::class);
+    }
+
+    /**
+     * @return HasMany<Question, $this>
+     */
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class);
+    }
+
+    /**
      * @return HasMany<KnowledgeItemReview, $this>
      */
     public function reviews(): HasMany
