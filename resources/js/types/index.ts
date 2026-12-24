@@ -8,5 +8,6 @@ export * from './level';
 export * from './navigation';
 export * from './question';
 export * from './question-option';
+export * from './question-test';
 export * from './reading-comprehension';
 export * from './ui';

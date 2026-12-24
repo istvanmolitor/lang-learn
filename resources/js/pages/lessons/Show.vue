@@ -21,6 +21,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { useAuth } from '@/composables/useAuth';
 import { index, show } from '@/routes/lessons';
 import type { BreadcrumbItem, Difficulty, Lesson } from '@/types';
 
@@ -29,6 +30,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const { isAdmin } = useAuth();
 
 const submitting = ref(false);
 
@@ -73,7 +75,7 @@ defineOptions({
     <div class="flex flex-col space-y-6 p-4">
         <div class="flex items-start justify-between gap-4">
             <Heading :title="lesson.title" :description="lesson.slug" />
-            <div class="flex shrink-0 gap-2">
+            <div v-if="isAdmin" class="flex shrink-0 gap-2">
                 <Button variant="outline" size="sm" as-child>
                     <Link :href="LessonController.edit.url(lesson)">{{
                         $t('Edit')
@@ -149,9 +151,23 @@ defineOptions({
             <DifficultyRating :disabled="submitting" @rate="rate" />
         </div>
 
-        <div class="max-w-3xl space-y-2">
+        <div
+            v-if="(lesson.knowledge_item?.questions?.length ?? 0) > 0"
+            class="max-w-3xl space-y-2"
+        >
             <h3 class="text-sm font-medium text-muted-foreground">
                 {{ $t('Check questions') }}
+            </h3>
+            <Button variant="outline" size="sm" as-child>
+                <Link :href="LessonController.test.url(lesson)">{{
+                    $t('Take the test')
+                }}</Link>
+            </Button>
+        </div>
+
+        <div v-if="isAdmin" class="max-w-3xl space-y-2">
+            <h3 class="text-sm font-medium text-muted-foreground">
+                {{ $t('Manage questions') }}
             </h3>
             <QuestionsSection
                 :knowledge-item-id="lesson.knowledge_item_id"

@@ -8,6 +8,7 @@ use App\Models\KnowledgeItem;
 use App\Models\Question;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 class QuestionController extends Controller
@@ -17,6 +18,8 @@ class QuestionController extends Controller
      */
     public function store(StoreQuestionRequest $request, KnowledgeItem $knowledgeItem): RedirectResponse
     {
+        Gate::authorize('create', Question::class);
+
         DB::transaction(function () use ($request, $knowledgeItem): void {
             $question = $knowledgeItem->questions()->create([
                 ...$request->safe()->except('options'),
@@ -35,6 +38,8 @@ class QuestionController extends Controller
      */
     public function update(UpdateQuestionRequest $request, Question $question): RedirectResponse
     {
+        Gate::authorize('update', $question);
+
         DB::transaction(function () use ($request, $question): void {
             $question->update($request->safe()->except('options'));
 
@@ -53,6 +58,8 @@ class QuestionController extends Controller
      */
     public function destroy(Question $question): RedirectResponse
     {
+        Gate::authorize('delete', $question);
+
         $question->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Question deleted.')]);

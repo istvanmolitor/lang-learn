@@ -4,6 +4,7 @@ export type User = {
     email: string;
     avatar?: string;
     email_verified_at: string | null;
+    is_admin: boolean;
     language_id: number | null;
     learning_language_id: number | null;
     created_at: string;

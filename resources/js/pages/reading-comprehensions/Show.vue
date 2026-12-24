@@ -16,12 +16,15 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { useAuth } from '@/composables/useAuth';
 import { index } from '@/routes/reading-comprehensions';
 import type { BreadcrumbItem, ReadingComprehension } from '@/types';
 
 const props = defineProps<{
     readingComprehension: ReadingComprehension;
 }>();
+
+const { isAdmin } = useAuth();
 
 defineOptions({
     layout: {
@@ -39,7 +42,7 @@ defineOptions({
     <div class="flex flex-col space-y-6 p-4">
         <div class="flex items-start justify-between gap-4">
             <Heading :title="readingComprehension.title" />
-            <div class="flex shrink-0 gap-2">
+            <div v-if="isAdmin" class="flex shrink-0 gap-2">
                 <Button variant="outline" size="sm" as-child>
                     <Link
                         :href="
@@ -114,9 +117,31 @@ defineOptions({
             </div>
         </div>
 
-        <div class="max-w-3xl space-y-2">
+        <div
+            v-if="
+                (readingComprehension.knowledge_item?.questions?.length ?? 0) >
+                0
+            "
+            class="max-w-3xl space-y-2"
+        >
             <h3 class="text-sm font-medium text-muted-foreground">
                 {{ $t('Comprehension questions') }}
+            </h3>
+            <Button variant="outline" size="sm" as-child>
+                <Link
+                    :href="
+                        ReadingComprehensionController.test.url(
+                            readingComprehension,
+                        )
+                    "
+                    >{{ $t('Take the test') }}</Link
+                >
+            </Button>
+        </div>
+
+        <div v-if="isAdmin" class="max-w-3xl space-y-2">
+            <h3 class="text-sm font-medium text-muted-foreground">
+                {{ $t('Manage questions') }}
             </h3>
             <QuestionsSection
                 :knowledge-item-id="readingComprehension.knowledge_item_id"

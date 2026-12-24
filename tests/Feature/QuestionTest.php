@@ -4,8 +4,24 @@ use App\Models\KnowledgeItem;
 use App\Models\Question;
 use App\Models\User;
 
-test('a multiple choice question can be created with options', function () {
+test('a non-admin user cannot create a question', function () {
     $user = User::factory()->create();
+    $knowledgeItem = KnowledgeItem::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->post(route('knowledge-items.questions.store', $knowledgeItem), [
+            'type' => 'free_text',
+            'question' => 'What did Mary buy?',
+            'correct_answer' => 'vegetables',
+        ]);
+
+    $response->assertForbidden();
+    $this->assertDatabaseMissing('questions', ['knowledge_item_id' => $knowledgeItem->id]);
+});
+
+test('a multiple choice question can be created with options', function () {
+    $user = User::factory()->admin()->create();
     $knowledgeItem = KnowledgeItem::factory()->create();
 
     $response = $this
@@ -28,7 +44,7 @@ test('a multiple choice question can be created with options', function () {
 });
 
 test('a multiple choice question requires at least one correct option', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $knowledgeItem = KnowledgeItem::factory()->create();
 
     $response = $this
@@ -46,7 +62,7 @@ test('a multiple choice question requires at least one correct option', function
 });
 
 test('a free text question requires a correct answer', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $knowledgeItem = KnowledgeItem::factory()->create();
 
     $response = $this
@@ -60,7 +76,7 @@ test('a free text question requires a correct answer', function () {
 });
 
 test('a free text question can be created', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $knowledgeItem = KnowledgeItem::factory()->create();
 
     $response = $this
@@ -78,8 +94,30 @@ test('a free text question can be created', function () {
         ->and($question->options)->toHaveCount(0);
 });
 
-test('a question can be updated, replacing its options', function () {
+test('a non-admin user cannot update a question', function () {
     $user = User::factory()->create();
+    $question = Question::factory()->multipleChoice()->create(['question' => 'Old question?']);
+    $question->options()->createMany([
+        ['text' => 'Old option', 'is_correct' => true],
+    ]);
+
+    $response = $this
+        ->actingAs($user)
+        ->put(route('questions.update', $question), [
+            'type' => 'multiple_choice',
+            'question' => 'Updated question?',
+            'options' => [
+                ['text' => 'New option', 'is_correct' => true],
+                ['text' => 'Other option', 'is_correct' => false],
+            ],
+        ]);
+
+    $response->assertForbidden();
+    expect($question->refresh()->question)->toBe('Old question?');
+});
+
+test('a question can be updated, replacing its options', function () {
+    $user = User::factory()->admin()->create();
     $question = Question::factory()->multipleChoice()->create();
     $question->options()->createMany([
         ['text' => 'Old option', 'is_correct' => true],
@@ -104,8 +142,20 @@ test('a question can be updated, replacing its options', function () {
         ->and($question->options->pluck('text')->all())->toBe(['New option', 'Other option']);
 });
 
-test('a question can be deleted', function () {
+test('a non-admin user cannot delete a question', function () {
     $user = User::factory()->create();
+    $question = Question::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->delete(route('questions.destroy', $question));
+
+    $response->assertForbidden();
+    $this->assertModelExists($question);
+});
+
+test('a question can be deleted', function () {
+    $user = User::factory()->admin()->create();
     $question = Question::factory()->create();
 
     $response = $this

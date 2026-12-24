@@ -6,8 +6,11 @@ use App\Http\Requests\ReadingComprehension\StoreReadingComprehensionRequest;
 use App\Http\Requests\ReadingComprehension\UpdateReadingComprehensionRequest;
 use App\Models\KnowledgeItem;
 use App\Models\Language;
+use App\Models\Question;
 use App\Models\ReadingComprehension;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,6 +34,8 @@ class ReadingComprehensionController extends Controller
      */
     public function create(): Response
     {
+        Gate::authorize('create', ReadingComprehension::class);
+
         return Inertia::render('reading-comprehensions/Create', [
             'languages' => Language::query()->orderBy('name')->get(),
         ]);
@@ -41,6 +46,8 @@ class ReadingComprehensionController extends Controller
      */
     public function store(StoreReadingComprehensionRequest $request): RedirectResponse
     {
+        Gate::authorize('create', ReadingComprehension::class);
+
         ReadingComprehension::query()->create([
             ...$request->validated(),
             'knowledge_item_id' => KnowledgeItem::query()->create()->id,
@@ -56,11 +63,29 @@ class ReadingComprehensionController extends Controller
      */
     public function show(ReadingComprehension $readingComprehension): Response
     {
+        $questionsRelation = Auth::user()->isAdmin()
+            ? 'knowledgeItem.questions.options'
+            : 'knowledgeItem.questions:id,knowledge_item_id,type,question';
+
         return Inertia::render('reading-comprehensions/Show', [
             'readingComprehension' => $readingComprehension->load([
                 'language:id,name,native_name',
-                'knowledgeItem.questions.options',
+                $questionsRelation,
             ]),
+        ]);
+    }
+
+    /**
+     * Display the test for the specified reading comprehension's questions.
+     */
+    public function test(ReadingComprehension $readingComprehension): Response
+    {
+        return Inertia::render('reading-comprehensions/Test', [
+            'readingComprehension' => $readingComprehension->only(['id', 'knowledge_item_id', 'title']),
+            'questions' => Question::query()
+                ->where('knowledge_item_id', $readingComprehension->knowledge_item_id)
+                ->with('options:id,question_id,text')
+                ->get(['id', 'knowledge_item_id', 'type', 'question']),
         ]);
     }
 
@@ -69,6 +94,8 @@ class ReadingComprehensionController extends Controller
      */
     public function edit(ReadingComprehension $readingComprehension): Response
     {
+        Gate::authorize('update', $readingComprehension);
+
         return Inertia::render('reading-comprehensions/Edit', [
             'readingComprehension' => $readingComprehension,
             'languages' => Language::query()->orderBy('name')->get(),
@@ -80,6 +107,8 @@ class ReadingComprehensionController extends Controller
      */
     public function update(UpdateReadingComprehensionRequest $request, ReadingComprehension $readingComprehension): RedirectResponse
     {
+        Gate::authorize('update', $readingComprehension);
+
         $readingComprehension->update($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Reading comprehension text updated.')]);
@@ -92,6 +121,8 @@ class ReadingComprehensionController extends Controller
      */
     public function destroy(ReadingComprehension $readingComprehension): RedirectResponse
     {
+        Gate::authorize('delete', $readingComprehension);
+
         $readingComprehension->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Reading comprehension text deleted.')]);

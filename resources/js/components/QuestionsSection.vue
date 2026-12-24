@@ -16,12 +16,15 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { useAuth } from '@/composables/useAuth';
 import type { Question } from '@/types';
 
 const props = defineProps<{
     knowledgeItemId: number;
     questions: Question[];
 }>();
+
+const { isAdmin } = useAuth();
 
 const showAddForm = ref(false);
 const editingQuestionId = ref<number | null>(null);
@@ -79,7 +82,7 @@ function startEditing(question: Question): void {
                                 {{ question.question }}
                             </p>
                         </div>
-                        <div class="flex shrink-0 gap-2">
+                        <div v-if="isAdmin" class="flex shrink-0 gap-2">
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -170,31 +173,33 @@ function startEditing(question: Question): void {
             </li>
         </ul>
 
-        <div v-if="showAddForm" class="rounded-lg border bg-card p-4">
-            <QuestionForm
-                id-prefix="question-new"
-                :form-props="QuestionController.store.form(knowledgeItemId)"
-                :submit-label="$t('Add question')"
+        <template v-if="isAdmin">
+            <div v-if="showAddForm" class="rounded-lg border bg-card p-4">
+                <QuestionForm
+                    id-prefix="question-new"
+                    :form-props="QuestionController.store.form(knowledgeItemId)"
+                    :submit-label="$t('Add question')"
+                >
+                    <template #after>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            @click="showAddForm = false"
+                        >
+                            {{ $t('Cancel') }}
+                        </Button>
+                    </template>
+                </QuestionForm>
+            </div>
+            <Button
+                v-else
+                type="button"
+                variant="outline"
+                size="sm"
+                @click="showAddForm = true"
             >
-                <template #after>
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        @click="showAddForm = false"
-                    >
-                        {{ $t('Cancel') }}
-                    </Button>
-                </template>
-            </QuestionForm>
-        </div>
-        <Button
-            v-else
-            type="button"
-            variant="outline"
-            size="sm"
-            @click="showAddForm = true"
-        >
-            {{ $t('Add question') }}
-        </Button>
+                {{ $t('Add question') }}
+            </Button>
+        </template>
     </div>
 </template>

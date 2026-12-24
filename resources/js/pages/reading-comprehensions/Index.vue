@@ -13,12 +13,15 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { useAuth } from '@/composables/useAuth';
 import { create, index, show } from '@/routes/reading-comprehensions';
 import type { BreadcrumbItem, ReadingComprehension } from '@/types';
 
 defineProps<{
     readingComprehensions: ReadingComprehension[];
 }>();
+
+const { isAdmin } = useAuth();
 
 defineOptions({
     layout: {
@@ -38,7 +41,7 @@ defineOptions({
                 :title="$t('Reading comprehension')"
                 :description="$t('Manage reading comprehension texts')"
             />
-            <Button as-child>
+            <Button v-if="isAdmin" as-child>
                 <Link :href="create()">{{ $t('Add text') }}</Link>
             </Button>
         </div>
@@ -71,7 +74,7 @@ defineOptions({
                             {{ readingComprehension.language?.native_name }}
                         </td>
                         <td class="px-4 py-2 text-right">
-                            <div class="flex justify-end gap-2">
+                            <div v-if="isAdmin" class="flex justify-end gap-2">
                                 <Button variant="outline" size="sm" as-child>
                                     <Link
                                         :href="

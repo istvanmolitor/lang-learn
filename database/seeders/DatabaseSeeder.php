@@ -33,10 +33,19 @@ class DatabaseSeeder extends Seeder
         ]);
 
         User::factory()->create([
+            'name' => 'User',
+            'email' => 'user@example.com',
+            'password' => bcrypt('password'),
+            'language_id' => $english?->id,
+            'learning_language_id' => $hungarian?->id,
+        ]);
+
+        User::factory()->create([
             'name' => 'Admin',
             'email' => 'admin@example.com',
             'password' => bcrypt('password'),
             'language_id' => $hungarian?->id,
+            'is_admin' => true,
         ]);
 
         $this->call(DeckSeeder::class);
