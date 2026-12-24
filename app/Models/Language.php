@@ -38,4 +38,12 @@ class Language extends Model
     {
         return $this->hasMany(User::class, 'learning_language_id');
     }
+
+    /**
+     * @return HasMany<Lesson, $this>
+     */
+    public function lessons(): HasMany
+    {
+        return $this->hasMany(Lesson::class);
+    }
 }

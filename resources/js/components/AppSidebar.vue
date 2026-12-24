@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import {
     BookOpen,
     FolderGit2,
+    GraduationCap,
     IdCard,
     Languages,
     LayoutGrid,
@@ -25,6 +26,7 @@ import { dashboard } from '@/routes';
 import { index as cardsIndex } from '@/routes/cards';
 import { index as decksIndex } from '@/routes/decks';
 import { index as languagesIndex } from '@/routes/languages';
+import { index as lessonsIndex } from '@/routes/lessons';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -42,6 +44,11 @@ const mainNavItems: NavItem[] = [
         title: 'Decks',
         href: decksIndex(),
         icon: Layers,
+    },
+    {
+        title: 'Lessons',
+        href: lessonsIndex(),
+        icon: GraduationCap,
     },
     {
         title: 'Languages',
