@@ -13,26 +13,19 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $language_id
+ * @property int|null $level_id
  * @property string $slug
  * @property string $title
- * @property string $level
  * @property int $position
  * @property string $content
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['language_id', 'slug', 'title', 'level', 'position', 'content'])]
+#[Fillable(['language_id', 'level_id', 'slug', 'title', 'position', 'content'])]
 class Lesson extends Model
 {
     /** @use HasFactory<LessonFactory> */
     use HasFactory;
-
-    /**
-     * The CEFR levels lessons can be written for, in ascending order.
-     *
-     * @var list<string>
-     */
-    public const LEVELS = ['A1', 'A2', 'B1', 'B2'];
 
     /**
      * The language this lesson teaches.
@@ -42,6 +35,16 @@ class Lesson extends Model
     public function language(): BelongsTo
     {
         return $this->belongsTo(Language::class);
+    }
+
+    /**
+     * The CEFR level of this lesson.
+     *
+     * @return BelongsTo<Level, $this>
+     */
+    public function level(): BelongsTo
+    {
+        return $this->belongsTo(Level::class);
     }
 
     /**

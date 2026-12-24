@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Language;
 use App\Models\Lesson;
+use App\Models\Level;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
@@ -52,12 +53,18 @@ class LessonSeeder extends Seeder
 
             [$frontMatter, $content] = $this->parseLessonFile($file->getPathname());
 
+            $level = Level::query()->where('code', $frontMatter['level'])->first();
+
+            if (! $level) {
+                throw new RuntimeException("Lesson file [{$file->getPathname()}] declares unknown level [{$frontMatter['level']}].");
+            }
+
             $lesson = Lesson::query()->updateOrCreate(
                 ['slug' => $frontMatter['slug']],
                 [
                     'language_id' => $language->id,
+                    'level_id' => $level->id,
                     'title' => $frontMatter['title'],
-                    'level' => $frontMatter['level'],
                     'position' => $frontMatter['position'] ?? 0,
                     'content' => $content,
                 ],

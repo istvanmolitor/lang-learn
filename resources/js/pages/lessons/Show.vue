@@ -90,7 +90,9 @@ defineOptions({
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <Badge variant="secondary">{{ lesson.level }}</Badge>
+            <Badge v-if="lesson.level" variant="secondary">{{
+                lesson.level.code
+            }}</Badge>
             <Badge v-if="lesson.language" variant="outline">{{
                 lesson.language.native_name
             }}</Badge>

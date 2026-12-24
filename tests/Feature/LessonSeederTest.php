@@ -3,21 +3,24 @@
 use App\Models\Lesson;
 use Database\Seeders\LanguageSeeder;
 use Database\Seeders\LessonSeeder;
+use Database\Seeders\LevelSeeder;
 
 test('lesson markdown files are seeded into the database', function () {
     $this->seed(LanguageSeeder::class);
+    $this->seed(LevelSeeder::class);
     $this->seed(LessonSeeder::class);
 
     $lesson = Lesson::query()->where('slug', 'present-simple')->firstOrFail();
 
     expect($lesson->title)->toBe('Egyszerű jelen idő (Present Simple)')
-        ->and($lesson->level)->toBe('A1')
+        ->and($lesson->level->code)->toBe('A1')
         ->and($lesson->content)->toContain('do/does')
         ->and($lesson->language->code)->toBe('en');
 });
 
 test('lesson prerequisites declared in front matter are linked by slug', function () {
     $this->seed(LanguageSeeder::class);
+    $this->seed(LevelSeeder::class);
     $this->seed(LessonSeeder::class);
 
     $presentSimple = Lesson::query()->where('slug', 'present-simple')->firstOrFail();
@@ -32,6 +35,7 @@ test('lesson prerequisites declared in front matter are linked by slug', functio
 
 test('re-seeding lessons is idempotent', function () {
     $this->seed(LanguageSeeder::class);
+    $this->seed(LevelSeeder::class);
     $this->seed(LessonSeeder::class);
     $this->seed(LessonSeeder::class);
 

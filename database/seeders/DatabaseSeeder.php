@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(LanguageSeeder::class);
+        $this->call(LevelSeeder::class);
         $this->call(LessonSeeder::class);
 
         $hungarian = Language::query()->where('code', 'hu')->first();

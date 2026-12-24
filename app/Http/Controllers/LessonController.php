@@ -6,6 +6,7 @@ use App\Http\Requests\Lesson\StoreLessonRequest;
 use App\Http\Requests\Lesson\UpdateLessonRequest;
 use App\Models\Language;
 use App\Models\Lesson;
+use App\Models\Level;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,7 +20,7 @@ class LessonController extends Controller
     {
         return Inertia::render('lessons/Index', [
             'lessons' => Lesson::query()
-                ->with('language:id,name,native_name')
+                ->with(['language:id,name,native_name', 'level:id,code,name'])
                 ->withCount('prerequisites')
                 ->orderBy('position')
                 ->get(),
@@ -34,7 +35,7 @@ class LessonController extends Controller
         return Inertia::render('lessons/Create', [
             'languages' => Language::query()->orderBy('name')->get(),
             'lessons' => Lesson::query()->orderBy('position')->get(['id', 'slug', 'title']),
-            'levels' => Lesson::LEVELS,
+            'levels' => Level::query()->orderBy('code')->get(),
         ]);
     }
 
@@ -60,8 +61,9 @@ class LessonController extends Controller
         return Inertia::render('lessons/Show', [
             'lesson' => $lesson->load([
                 'language:id,name,native_name',
-                'prerequisites:id,slug,title,level',
-                'dependents:id,slug,title,level',
+                'level:id,code,name',
+                'prerequisites:id,slug,title',
+                'dependents:id,slug,title',
             ]),
         ]);
     }
@@ -78,7 +80,7 @@ class LessonController extends Controller
                 ->where('id', '!=', $lesson->id)
                 ->orderBy('position')
                 ->get(['id', 'slug', 'title']),
-            'levels' => Lesson::LEVELS,
+            'levels' => Level::query()->orderBy('code')->get(),
         ]);
     }
 

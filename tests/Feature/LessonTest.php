@@ -2,6 +2,7 @@
 
 use App\Models\Language;
 use App\Models\Lesson;
+use App\Models\Level;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -50,6 +51,7 @@ test('a lesson show page includes its prerequisites and dependents', function ()
 test('a lesson can be created', function () {
     $user = User::factory()->create();
     $language = Language::factory()->create();
+    $level = Level::factory()->create(['code' => 'A1']);
 
     $response = $this
         ->actingAs($user)
@@ -57,7 +59,7 @@ test('a lesson can be created', function () {
             'language_id' => $language->id,
             'slug' => 'to-be',
             'title' => 'The verb to be',
-            'level' => 'A1',
+            'level_id' => $level->id,
             'position' => 10,
             'content' => 'Lesson content about the verb to be.',
         ]);
@@ -70,7 +72,7 @@ test('a lesson can be created', function () {
         'language_id' => $language->id,
         'slug' => 'to-be',
         'title' => 'The verb to be',
-        'level' => 'A1',
+        'level_id' => $level->id,
     ]);
 });
 
@@ -86,7 +88,7 @@ test('a lesson can be created with prerequisites', function () {
             'language_id' => $language->id,
             'slug' => 'present-simple',
             'title' => 'Present Simple',
-            'level' => 'A1',
+            'level_id' => Level::factory()->create()->id,
             'content' => 'Lesson content.',
             'prerequisite_ids' => [$toBe->id, $articles->id],
         ]);
@@ -110,7 +112,7 @@ test('a lesson slug must be unique', function () {
             'language_id' => $language->id,
             'slug' => 'to-be',
             'title' => 'Duplicate',
-            'level' => 'A1',
+            'level_id' => Level::factory()->create()->id,
             'content' => 'Content.',
         ]);
 
@@ -119,7 +121,7 @@ test('a lesson slug must be unique', function () {
         ->assertRedirect(route('lessons.create'));
 });
 
-test('a lesson level must be one of the known levels', function () {
+test('a lesson level_id must reference an existing level', function () {
     $user = User::factory()->create();
     $language = Language::factory()->create();
 
@@ -130,11 +132,11 @@ test('a lesson level must be one of the known levels', function () {
             'language_id' => $language->id,
             'slug' => 'to-be',
             'title' => 'The verb to be',
-            'level' => 'C2',
+            'level_id' => 999999,
             'content' => 'Content.',
         ]);
 
-    $response->assertSessionHasErrors('level');
+    $response->assertSessionHasErrors('level_id');
 });
 
 test('a lesson cannot be its own prerequisite', function () {
@@ -149,7 +151,7 @@ test('a lesson cannot be its own prerequisite', function () {
             'language_id' => $language->id,
             'slug' => $lesson->slug,
             'title' => $lesson->title,
-            'level' => $lesson->level,
+            'level_id' => $lesson->level_id,
             'content' => $lesson->content,
             'prerequisite_ids' => [$lesson->id],
         ]);
@@ -168,7 +170,7 @@ test('a lesson can be updated', function () {
             'language_id' => $language->id,
             'slug' => $lesson->slug,
             'title' => 'New title',
-            'level' => $lesson->level,
+            'level_id' => $lesson->level_id,
             'content' => $lesson->content,
         ]);
 
@@ -193,7 +195,7 @@ test('updating a lesson syncs its prerequisites', function () {
             'language_id' => $language->id,
             'slug' => $lesson->slug,
             'title' => $lesson->title,
-            'level' => $lesson->level,
+            'level_id' => $lesson->level_id,
             'content' => $lesson->content,
             'prerequisite_ids' => [$newPrerequisite->id],
         ]);

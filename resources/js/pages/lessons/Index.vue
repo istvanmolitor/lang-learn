@@ -73,7 +73,7 @@ defineOptions({
                         <td class="px-4 py-2">
                             {{ lesson.language?.native_name }}
                         </td>
-                        <td class="px-4 py-2">{{ lesson.level }}</td>
+                        <td class="px-4 py-2">{{ lesson.level?.code }}</td>
                         <td class="px-4 py-2">
                             {{ lesson.prerequisites_count ?? 0 }}
                         </td>

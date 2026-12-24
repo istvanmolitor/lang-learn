@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Language;
 use App\Models\Lesson;
+use App\Models\Level;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,9 +21,9 @@ class LessonFactory extends Factory
     {
         return [
             'language_id' => Language::factory(),
+            'level_id' => Level::factory(),
             'slug' => fake()->unique()->slug(),
             'title' => fake()->unique()->words(3, true),
-            'level' => fake()->randomElement(Lesson::LEVELS),
             'position' => fake()->unique()->numberBetween(1, 1000),
             'content' => fake()->paragraphs(3, true),
         ];

@@ -8,12 +8,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { create, index } from '@/routes/lessons';
-import type { BreadcrumbItem, Language, Lesson } from '@/types';
+import type { BreadcrumbItem, Language, Lesson, Level } from '@/types';
 
 defineProps<{
     languages: Language[];
     lessons: Lesson[];
-    levels: string[];
+    levels: Level[];
 }>();
 
 defineOptions({
@@ -73,19 +73,23 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="level">{{ $t('Level') }}</Label>
+                <Label for="level_id">{{ $t('Level') }}</Label>
                 <select
-                    id="level"
-                    name="level"
+                    id="level_id"
+                    name="level_id"
                     required
                     class="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs outline-none md:text-sm dark:bg-input/30"
                 >
                     <option value="">—</option>
-                    <option v-for="level in levels" :key="level" :value="level">
-                        {{ level }}
+                    <option
+                        v-for="level in levels"
+                        :key="level.id"
+                        :value="level.id"
+                    >
+                        {{ level.code }} – {{ level.name }}
                     </option>
                 </select>
-                <InputError :message="errors.level" />
+                <InputError :message="errors.level_id" />
             </div>
 
             <div class="grid gap-2">

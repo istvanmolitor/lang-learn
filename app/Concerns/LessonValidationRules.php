@@ -4,6 +4,7 @@ namespace App\Concerns;
 
 use App\Models\Language;
 use App\Models\Lesson;
+use App\Models\Level;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
@@ -27,7 +28,7 @@ trait LessonValidationRules
                     : Rule::unique(Lesson::class)->ignore($lessonId),
             ],
             'title' => ['required', 'string', 'max:255'],
-            'level' => ['required', 'string', Rule::in(Lesson::LEVELS)],
+            'level_id' => ['required', 'integer', Rule::exists(Level::class, 'id')],
             'position' => ['nullable', 'integer', 'min:0'],
             'content' => ['required', 'string'],
             'prerequisite_ids' => ['array'],
