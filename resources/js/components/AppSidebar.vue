@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, Languages, LayoutGrid } from '@lucide/vue';
+import {
+    BookOpen,
+    FolderGit2,
+    IdCard,
+    Languages,
+    LayoutGrid,
+    Layers,
+} from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -15,6 +22,8 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as cardsIndex } from '@/routes/cards';
+import { index as decksIndex } from '@/routes/decks';
 import { index as languagesIndex } from '@/routes/languages';
 import type { NavItem } from '@/types';
 
@@ -23,6 +32,16 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Cards',
+        href: cardsIndex(),
+        icon: IdCard,
+    },
+    {
+        title: 'Decks',
+        href: decksIndex(),
+        icon: Layers,
     },
     {
         title: 'Languages',

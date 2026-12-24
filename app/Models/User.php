@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -54,6 +55,22 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function learningLanguage(): BelongsTo
     {
         return $this->belongsTo(Language::class, 'learning_language_id');
+    }
+
+    /**
+     * @return HasMany<Card, $this>
+     */
+    public function cards(): HasMany
+    {
+        return $this->hasMany(Card::class);
+    }
+
+    /**
+     * @return HasMany<Deck, $this>
+     */
+    public function decks(): HasMany
+    {
+        return $this->hasMany(Deck::class);
     }
 
     /**
