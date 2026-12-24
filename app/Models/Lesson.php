@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\HasKnowledgeItem;
 use Database\Factories\LessonFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +14,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $language_id
+ * @property int $knowledge_item_id
  * @property int|null $level_id
  * @property string $slug
  * @property string $title
@@ -21,11 +23,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['language_id', 'level_id', 'slug', 'title', 'position', 'content'])]
+#[Fillable(['language_id', 'knowledge_item_id', 'level_id', 'slug', 'title', 'position', 'content'])]
 class Lesson extends Model
 {
     /** @use HasFactory<LessonFactory> */
-    use HasFactory;
+    use HasFactory, HasKnowledgeItem;
 
     /**
      * The language this lesson teaches.

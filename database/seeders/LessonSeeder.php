@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\KnowledgeItem;
 use App\Models\Language;
 use App\Models\Lesson;
 use App\Models\Level;
@@ -59,16 +60,25 @@ class LessonSeeder extends Seeder
                 throw new RuntimeException("Lesson file [{$file->getPathname()}] declares unknown level [{$frontMatter['level']}].");
             }
 
-            $lesson = Lesson::query()->updateOrCreate(
-                ['slug' => $frontMatter['slug']],
-                [
-                    'language_id' => $language->id,
-                    'level_id' => $level->id,
-                    'title' => $frontMatter['title'],
-                    'position' => $frontMatter['position'] ?? 0,
-                    'content' => $content,
-                ],
-            );
+            $attributes = [
+                'language_id' => $language->id,
+                'level_id' => $level->id,
+                'title' => $frontMatter['title'],
+                'position' => $frontMatter['position'] ?? 0,
+                'content' => $content,
+            ];
+
+            $lesson = Lesson::query()->where('slug', $frontMatter['slug'])->first();
+
+            if ($lesson) {
+                $lesson->update($attributes);
+            } else {
+                $lesson = Lesson::query()->create([
+                    ...$attributes,
+                    'slug' => $frontMatter['slug'],
+                    'knowledge_item_id' => KnowledgeItem::query()->create()->id,
+                ]);
+            }
 
             $lessons[] = ['lesson' => $lesson, 'prerequisites' => $frontMatter['prerequisites'] ?? []];
         }

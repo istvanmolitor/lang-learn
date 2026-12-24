@@ -29,6 +29,19 @@ class DeckController extends Controller
     }
 
     /**
+     * Display the specified deck for practice.
+     */
+    public function show(Deck $deck): Response
+    {
+        Gate::authorize('view', $deck);
+
+        return Inertia::render('decks/Show', [
+            'deck' => $deck->load(['frontLanguage', 'backLanguage']),
+            'cards' => $deck->cards()->get(['cards.id', 'cards.front', 'cards.back']),
+        ]);
+    }
+
+    /**
      * Show the form for creating a new deck.
      */
     public function create(): Response

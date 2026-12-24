@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\KnowledgeItem;
 use App\Models\Language;
 use App\Models\Lesson;
 use App\Models\Level;
@@ -21,6 +22,7 @@ class LessonFactory extends Factory
     {
         return [
             'language_id' => Language::factory(),
+            'knowledge_item_id' => KnowledgeItem::factory(),
             'level_id' => Level::factory(),
             'slug' => fake()->unique()->slug(),
             'title' => fake()->unique()->words(3, true),

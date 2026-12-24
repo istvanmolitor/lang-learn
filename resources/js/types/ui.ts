@@ -7,3 +7,5 @@ export type FlashToast = {
     type: 'success' | 'info' | 'warning' | 'error';
     message: string;
 };
+
+export type Difficulty = 'again' | 'hard' | 'good' | 'easy';

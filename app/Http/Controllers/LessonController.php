@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Lesson\StoreLessonRequest;
 use App\Http\Requests\Lesson\UpdateLessonRequest;
+use App\Models\KnowledgeItem;
 use App\Models\Language;
 use App\Models\Lesson;
 use App\Models\Level;
@@ -44,7 +45,10 @@ class LessonController extends Controller
      */
     public function store(StoreLessonRequest $request): RedirectResponse
     {
-        $lesson = Lesson::query()->create($request->safe()->except('prerequisite_ids'));
+        $lesson = Lesson::query()->create([
+            ...$request->safe()->except('prerequisite_ids'),
+            'knowledge_item_id' => KnowledgeItem::query()->create()->id,
+        ]);
 
         $lesson->prerequisites()->sync($request->safe()->input('prerequisite_ids', []));
 

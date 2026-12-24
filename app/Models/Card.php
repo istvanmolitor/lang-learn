@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\HasKnowledgeItem;
 use Database\Factories\CardFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,16 +14,17 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $user_id
+ * @property int $knowledge_item_id
  * @property string $front
  * @property string $back
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['front', 'back'])]
+#[Fillable(['knowledge_item_id', 'front', 'back'])]
 class Card extends Model
 {
     /** @use HasFactory<CardFactory> */
-    use HasFactory;
+    use HasFactory, HasKnowledgeItem;
 
     /**
      * @return BelongsTo<User, $this>

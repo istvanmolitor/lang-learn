@@ -74,6 +74,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * @return HasMany<KnowledgeItemReview, $this>
+     */
+    public function knowledgeItemReviews(): HasMany
+    {
+        return $this->hasMany(KnowledgeItemReview::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

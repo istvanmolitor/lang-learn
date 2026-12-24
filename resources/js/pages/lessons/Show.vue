@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, useHttp } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { toast } from 'vue-sonner';
 import LessonController from '@/actions/App/Http/Controllers/LessonController';
+import LessonReviewController from '@/actions/App/Http/Controllers/LessonReviewController';
+import DifficultyRating from '@/components/DifficultyRating.vue';
 import Heading from '@/components/Heading.vue';
 import MarkdownContent from '@/components/MarkdownContent.vue';
 import { Badge } from '@/components/ui/badge';
@@ -16,11 +21,40 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { index, show } from '@/routes/lessons';
-import type { BreadcrumbItem, Lesson } from '@/types';
+import type { BreadcrumbItem, Difficulty, Lesson } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     lesson: Lesson;
 }>();
+
+const { t } = useI18n();
+
+const submitting = ref(false);
+
+const review = useHttp<{ difficulty: Difficulty | null }>({
+    difficulty: null,
+});
+
+function rate(difficulty: Difficulty): void {
+    if (submitting.value) {
+        return;
+    }
+
+    submitting.value = true;
+    review.difficulty = difficulty;
+
+    review.post(LessonReviewController.store.url(props.lesson), {
+        onSuccess: () => {
+            toast.success(t('Difficulty logged.'));
+        },
+        onError: () => {
+            toast.error(t('Could not log the difficulty.'));
+        },
+        onFinish: () => {
+            submitting.value = false;
+        },
+    });
+}
 
 defineOptions({
     layout: {
@@ -105,6 +139,13 @@ defineOptions({
             <div class="rounded-lg border bg-card p-4">
                 <MarkdownContent :content="lesson.content" />
             </div>
+        </div>
+
+        <div class="max-w-3xl space-y-2">
+            <h3 class="text-sm font-medium text-muted-foreground">
+                {{ $t('How difficult was this lesson?') }}
+            </h3>
+            <DifficultyRating :disabled="submitting" @rate="rate" />
         </div>
 
         <div class="grid max-w-3xl gap-6 sm:grid-cols-2">

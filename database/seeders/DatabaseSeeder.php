@@ -38,5 +38,7 @@ class DatabaseSeeder extends Seeder
             'password' => bcrypt('password'),
             'language_id' => $hungarian?->id,
         ]);
+
+        $this->call(DeckSeeder::class);
     }
 }

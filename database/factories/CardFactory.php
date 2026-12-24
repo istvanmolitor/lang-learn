@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Card;
+use App\Models\KnowledgeItem;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,6 +21,7 @@ class CardFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
+            'knowledge_item_id' => KnowledgeItem::factory(),
             'front' => fake()->unique()->word(),
             'back' => fake()->unique()->word(),
         ];

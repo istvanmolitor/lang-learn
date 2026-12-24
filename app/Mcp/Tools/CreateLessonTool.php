@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools;
 
+use App\Models\KnowledgeItem;
 use App\Models\Language;
 use App\Models\Lesson;
 use App\Models\Level;
@@ -36,6 +37,7 @@ class CreateLessonTool extends Tool
 
         $lesson = Lesson::query()->create([
             'language_id' => $languageId,
+            'knowledge_item_id' => KnowledgeItem::query()->create()->id,
             'level_id' => $levelId,
             'slug' => $validated['slug'],
             'title' => $validated['title'],

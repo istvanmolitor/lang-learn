@@ -4,6 +4,7 @@ import type { Level } from '@/types/level';
 export type Lesson = {
     id: number;
     language_id: number;
+    knowledge_item_id: number;
     level_id: number | null;
     slug: string;
     title: string;

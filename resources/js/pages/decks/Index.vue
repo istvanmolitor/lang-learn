@@ -13,7 +13,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { create, index } from '@/routes/decks';
+import { create, index, show } from '@/routes/decks';
 import type { BreadcrumbItem, Deck } from '@/types';
 
 defineProps<{
@@ -70,6 +70,12 @@ defineOptions({
                         <td class="px-4 py-2">{{ deck.cards_count }}</td>
                         <td class="px-4 py-2 text-right">
                             <div class="flex justify-end gap-2">
+                                <Button variant="outline" size="sm" as-child>
+                                    <Link :href="show(deck)">
+                                        {{ $t('Practice') }}
+                                    </Link>
+                                </Button>
+
                                 <Button variant="outline" size="sm" as-child>
                                     <Link :href="DeckController.edit.url(deck)">
                                         {{ $t('Edit') }}

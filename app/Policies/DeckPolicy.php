@@ -8,6 +8,14 @@ use App\Models\User;
 class DeckPolicy
 {
     /**
+     * Determine whether the user can view the deck.
+     */
+    public function view(User $user, Deck $deck): bool
+    {
+        return $user->id === $deck->user_id;
+    }
+
+    /**
      * Determine whether the user can update the deck.
      */
     public function update(User $user, Deck $deck): bool

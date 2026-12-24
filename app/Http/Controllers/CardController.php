@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Card\StoreCardRequest;
 use App\Http\Requests\Card\UpdateCardRequest;
 use App\Models\Card;
+use App\Models\KnowledgeItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -38,7 +39,10 @@ class CardController extends Controller
      */
     public function store(StoreCardRequest $request): RedirectResponse
     {
-        $card = Auth::user()->cards()->create($request->safe()->only(['front', 'back']));
+        $card = Auth::user()->cards()->create([
+            ...$request->safe()->only(['front', 'back']),
+            'knowledge_item_id' => KnowledgeItem::query()->create()->id,
+        ]);
 
         $card->decks()->sync($request->safe()->input('deck_ids', []));
 
